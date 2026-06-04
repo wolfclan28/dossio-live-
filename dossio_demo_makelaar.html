@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dossio — Makelaar Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#0a1628;--navy2:#0f1f38;--navy3:#162540;
+  --gold:#c9a84c;--gold2:#e8c86a;--goldl:#fdf6e3;
+  --ink:#0c0c14;--ink2:#1e1e2e;--ink3:#2e2e3e;
+  --muted:#6b6b7e;--soft:#9b9bae;
+  --border:#e2e2ec;--bg:#f8f8fc;--white:#fff;
+  --green:#16803c;--gl:#dcfce7;
+  --amber:#c97c0a;--al:#fef5e4;
+  --red:#dc2626;--rl:#fee2e2;
+  --blue:#1d4ed8;--bl:#dbeafe;
+  --r:12px;--r-sm:7px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+
+.shell{max-width:1000px;margin:0 auto;background:var(--white);min-height:100vh;box-shadow:0 0 80px rgba(10,22,40,.12);}
+
+/* PAGES */
+.pg{display:none;}
+.pg.on{display:block;animation:rise .25s ease both;}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* PROGRESS */
+.prog-strip{height:3px;background:var(--border);position:sticky;top:0;z-index:200;}
+.prog-fill{height:3px;background:var(--gold2);transition:width .5s ease;}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid var(--border);position:sticky;top:3px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);z-index:100;gap:.75rem;}
+.logo{font-family:'Libre Baskerville',serif;font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-.02em;}
+.logo em{font-style:italic;color:var(--navy);}
+.nav-tabs{display:flex;gap:3px;}
+.ntab{font-size:12px;padding:6px 14px;border:none;background:transparent;color:var(--muted);border-radius:999px;cursor:pointer;transition:all .15s;}
+.ntab:hover{background:var(--bg);color:var(--ink);}
+.ntab.on{background:var(--navy);color:white;font-weight:500;}
+
+/* HERO */
+.hero{background:var(--navy);padding:4rem 2.5rem 3.5rem;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;right:-60px;top:-60px;width:350px;height:350px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,.15) 0%,transparent 70%);}
+.hero::after{content:'DOSSIO';position:absolute;right:2rem;bottom:-1rem;font-family:'Bebas Neue',sans-serif;font-size:140px;color:rgba(255,255,255,.03);letter-spacing:.05em;pointer-events:none;}
+.hero-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(201,168,76,.15);color:var(--gold2);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:5px 14px;margin-bottom:1.5rem;border:1px solid rgba(201,168,76,.2);}
+.hero h1{font-family:'Libre Baskerville',serif;font-size:clamp(32px,5vw,52px);font-weight:700;color:white;line-height:1.07;letter-spacing:-.025em;margin-bottom:1rem;max-width:540px;}
+.hero h1 em{font-style:italic;color:var(--gold2);}
+.hero-sub{font-size:15px;font-weight:300;color:rgba(255,255,255,.45);max-width:420px;line-height:1.65;margin-bottom:2rem;}
+.hero-stats{display:flex;gap:2rem;flex-wrap:wrap;}
+.hs-stat{text-align:center;}
+.hs-num{font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--gold2);line-height:1;}
+.hs-lbl{font-size:11px;color:rgba(255,255,255,.35);margin-top:2px;}
+
+/* NAV TABS in hero */
+.section-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--white);}
+.stab{font-size:13px;padding:12px 20px;border:none;background:transparent;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;font-weight:400;}
+.stab:hover{color:var(--ink);}
+.stab.on{color:var(--navy);font-weight:600;border-bottom-color:var(--navy);}
+
+/* BODY */
+.pg-body{padding:2rem;}
+.slbl{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:10px;}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+.stat-c{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:1rem;}
+.stat-n{font-family:'Libre Baskerville',serif;font-size:30px;font-weight:700;color:var(--ink);line-height:1;}
+.stat-n.g{color:var(--green);}
+.stat-n.gold{color:var(--gold);}
+.stat-l{font-size:11.5px;color:var(--muted);margin-top:3px;}
+
+/* KANDIDAAT LIST */
+.k-list{display:flex;flex-direction:column;gap:10px;margin-bottom:1.25rem;}
+.k-card{display:flex;align-items:center;gap:14px;border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;transition:all .15s;cursor:pointer;background:var(--white);}
+.k-card:hover{border-color:var(--navy);box-shadow:0 2px 12px rgba(10,22,40,.07);}
+.k-card.selected{border-color:var(--navy);background:#f8f9ff;}
+.k-card.dimmed{opacity:.5;}
+.k-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Libre Baskerville',serif;font-size:15px;font-weight:700;color:white;flex-shrink:0;}
+.k-name{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:2px;}
+.k-meta{font-size:12px;color:var(--muted);}
+.k-badge{font-size:11px;font-weight:600;border-radius:999px;padding:3px 11px;flex-shrink:0;}
+.b-ok{background:var(--gl);color:var(--green);}
+.b-part{background:var(--al);color:var(--amber);}
+.k-score{margin-left:auto;text-align:center;flex-shrink:0;}
+.ks-n{font-family:'Libre Baskerville',serif;font-size:24px;font-weight:700;}
+.ks-g{color:var(--green);}
+.ks-a{color:var(--amber);}
+.ks-l{font-size:10px;color:var(--muted);}
+.k-btns{display:flex;gap:6px;flex-shrink:0;}
+.kb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:999px;border:none;cursor:pointer;transition:all .15s;}
+.kb-g{background:var(--green);color:white;}
+.kb-o{background:transparent;color:var(--ink);border:1px solid var(--border);}
+.kb-o:hover{border-color:var(--ink);}
+.kb-a{background:var(--al);color:var(--amber);}
+
+/* DETAIL PANEL */
+.detail-panel{border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;margin-top:.75rem;display:none;}
+.detail-panel.on{display:block;animation:rise .2s ease;}
+.dp-head{display:flex;align-items:center;gap:14px;margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border);}
+.dp-docs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1rem;}
+.dp-doc{background:var(--bg);border-radius:var(--r-sm);padding:10px;text-align:center;border:1px solid var(--border);}
+.dp-doc-ic{font-size:20px;margin-bottom:4px;}
+.dp-doc-nm{font-size:11px;color:var(--muted);margin-bottom:3px;}
+.dp-doc-st{font-size:11px;font-weight:600;}
+
+/* VERGELIJKING */
+.cmp{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:1.5rem;}
+.cmp-row{display:contents;}
+.cmp-lbl{padding:12px 14px;background:var(--bg);font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--border);display:flex;align-items:center;font-weight:500;}
+.cmp-head{padding:1.25rem 1rem;text-align:center;background:var(--bg);border-bottom:2px solid var(--border);border-left:1px solid var(--border);}
+.cmp-head.win{background:var(--gl);border-bottom-color:var(--green);}
+.cmp-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Libre Baskerville',serif;font-size:13px;font-weight:700;color:white;margin:0 auto 8px;}
+.cmp-nm{font-size:13px;font-weight:600;color:var(--ink);}
+.cmp-sc{font-size:11px;border-radius:999px;padding:2px 9px;font-weight:600;margin-top:4px;display:inline-block;}
+.cmp-cell{padding:11px 1rem;text-align:center;font-size:13px;color:var(--ink);border-bottom:1px solid var(--border);border-left:1px solid var(--border);display:flex;align-items:center;justify-content:center;}
+.cmp-cell.wc{background:#fafffc;}
+.c-g{color:var(--green);font-weight:600;}
+.c-a{color:var(--amber);}
+.chk{color:var(--green);font-weight:700;font-size:15px;}
+.crs{color:#d4d4d4;font-size:15px;}
+
+/* REC BOX */
+.rec-box{background:var(--gl);border:1px solid rgba(22,128,60,.2);border-radius:var(--r);padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;}
+.rec-icon{font-size:30px;flex-shrink:0;}
+.rec-h{font-size:15px;font-weight:700;color:var(--green);margin-bottom:3px;}
+.rec-p{font-size:13px;color:#166534;opacity:.8;}
+.rec-btn{margin-left:auto;font-size:13px;font-weight:700;background:var(--green);color:white;border:none;border-radius:999px;padding:10px 22px;cursor:pointer;flex-shrink:0;}
+
+/* EMAIL PREVIEW */
+.mail-list{display:flex;flex-direction:column;gap:10px;margin-bottom:1.25rem;}
+.mail-item{display:flex;align-items:flex-start;gap:12px;padding:1.125rem 1.25rem;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .15s;}
+.mail-item:hover{border-color:var(--navy);}
+.mail-item.unread{border-left:3px solid var(--navy);background:#f8f9ff;}
+.mail-av{width:38px;height:38px;border-radius:50%;background:var(--bg);font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mail-title{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:3px;}
+.mail-item.unread .mail-title{font-weight:700;}
+.mail-prev{font-size:12.5px;color:var(--muted);line-height:1.5;}
+.mail-time{font-size:11px;color:var(--muted);margin-left:auto;flex-shrink:0;}
+.udot{width:8px;height:8px;background:var(--navy);border-radius:50%;flex-shrink:0;margin-top:5px;}
+
+.email-box{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-top:1rem;}
+.email-head{background:var(--navy2);padding:1.25rem 1.5rem;}
+.email-subj{font-family:'Libre Baskerville',serif;font-size:18px;color:white;margin-bottom:4px;}
+.email-meta{font-size:12px;color:rgba(255,255,255,.35);}
+.email-body{padding:1.5rem;background:white;font-size:13.5px;color:var(--ink3);line-height:1.8;}
+.email-body p{margin-bottom:10px;}
+.email-cta{display:inline-block;background:var(--navy);color:white;font-weight:600;font-size:13px;padding:11px 22px;border-radius:var(--r-sm);text-decoration:none;margin:8px 0;}
+.email-foot{font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:12px;margin-top:14px;}
+
+/* SETTINGS */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;background:var(--bg);border-radius:var(--r);margin-bottom:8px;}
+.sr-title{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:2px;}
+.sr-desc{font-size:12px;color:var(--muted);}
+.tog{width:44px;height:24px;background:var(--border);border-radius:999px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+.tog.on{background:var(--navy);}
+.tog::after{content:'';position:absolute;width:18px;height:18px;background:white;border-radius:50%;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.tog.on::after{left:23px;}
+
+/* SIGNUP */
+.signup-hero{background:var(--navy2);padding:3rem 2rem;text-align:center;}
+.signup-hero h2{font-family:'Libre Baskerville',serif;font-size:30px;font-weight:700;color:white;margin-bottom:.75rem;line-height:1.1;}
+.signup-hero h2 em{font-style:italic;color:var(--gold2);}
+.signup-hero p{font-size:14px;color:rgba(255,255,255,.45);max-width:380px;margin:0 auto;}
+.perks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem;}
+.perk{display:flex;align-items:flex-start;gap:10px;padding:1rem;background:var(--bg);border-radius:var(--r);}
+.perk-ic{font-size:20px;flex-shrink:0;}
+.perk-t{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px;}
+.perk-d{font-size:12px;color:var(--muted);}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.field label{font-size:12px;font-weight:500;color:var(--ink2);}
+.field input{font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;border:1.5px solid var(--border);border-radius:var(--r-sm);padding:10px 13px;background:var(--white);color:var(--ink);outline:none;transition:border-color .15s;width:100%;}
+.field input:focus{border-color:var(--navy);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.price-confirm{background:var(--bg);border-radius:var(--r);padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;}
+.free-tag{background:var(--gold2);color:var(--navy);font-size:12px;font-weight:700;border-radius:999px;padding:4px 12px;}
+
+/* SUCCESS */
+.success-screen{text-align:center;padding:4rem 2rem;}
+.success-screen h2{font-family:'Libre Baskerville',serif;font-size:30px;font-weight:700;color:var(--ink);margin-bottom:.75rem;}
+
+/* BTNS */
+.btn{font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;font-weight:600;border:none;border-radius:var(--r-sm);padding:11px 22px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:7px;}
+.btn-navy{background:var(--navy);color:white;}
+.btn-navy:hover{background:var(--navy2);}
+.btn-gold{background:var(--gold);color:white;}
+.btn-gold:hover{background:var(--gold2);color:var(--navy);}
+.btn-outline{background:transparent;color:var(--ink);border:1.5px solid var(--border);}
+.btn-outline:hover{border-color:var(--ink);}
+.btn-full{width:100%;justify-content:center;}
+.btn-lg{padding:14px 28px;font-size:15px;}
+.btn-green-full{background:var(--green);color:white;width:100%;justify-content:center;font-size:15px;font-weight:700;border:none;border-radius:var(--r);padding:15px;cursor:pointer;transition:background .15s;}
+.btn-green-full:hover{background:#14532d;}
+
+/* TIP */
+.tip{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:var(--r-sm);margin-bottom:8px;}
+.tip-ic{font-size:17px;flex-shrink:0;}
+.tip-tx{font-size:13px;color:var(--ink3);line-height:1.55;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:white;font-size:13px;padding:11px 22px;border-radius:999px;opacity:0;transition:all .3s;z-index:9999;white-space:nowrap;box-shadow:0 4px 20px rgba(10,22,40,.3);}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* WONING PILLS */
+.woning-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem;}
+.wp{font-size:12px;padding:6px 14px;border-radius:999px;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .15s;background:var(--white);}
+.wp:hover{border-color:var(--ink);color:var(--ink);}
+.wp.on{background:var(--navy);color:white;border-color:var(--navy);}
+
+@media(max-width:600px){
+  .stats-row,.field-row,.perks{grid-template-columns:1fr 1fr;}
+  .dp-docs{grid-template-columns:1fr 1fr;}
+  .nav-tabs{display:none;}
+  .pg-body{padding:1.5rem;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="prog-strip"><div class="prog-fill" id="pbar" style="width:0%"></div></div>
+
+<!-- ═══════════════════════════
+     LANDING
+═══════════════════════════ -->
+<div class="pg on" id="pg-landing">
+  <nav class="nav">
+    <div class="logo">Doss<em>io</em></div>
+    <div class="nav-tabs">
+      <button class="ntab on" onclick="showSection('demo',this)">Demo</button>
+      <button class="ntab" onclick="showSection('pricing',this)">Prijzen</button>
+    </div>
+    <button class="btn btn-navy" onclick="go('pg-signup');setPbar(90)">Gratis starten →</button>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-badge">🏢 Voor makelaars & immokantoren</div>
+    <h1>Kandidatendossiers.<br><em>Efficiënter.</em><br>Automatisch.</h1>
+    <p class="hero-sub">Ontvang volledige, AI-geverifieerde dossiers via één link. Geen losse bijlagen meer. Eerste 3 maanden gratis.</p>
+    <div class="hero-stats">
+      <div class="hs-stat"><div class="hs-num">3u</div><div class="hs-lbl">bespaard per woning</div></div>
+      <div class="hs-stat"><div class="hs-num">€80</div><div class="hs-lbl">per maand na piloot</div></div>
+      <div class="hs-stat"><div class="hs-num">3</div><div class="hs-lbl">maanden gratis</div></div>
+    </div>
+  </div>
+
+  <!-- SECTION: DEMO -->
+  <div id="section-demo">
+    <div class="pg-body">
+      <p class="slbl">Klikbare demo — begin hier</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.5rem">
+        <div style="border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--navy)'" onmouseout="this.style.borderColor='var(--border)'" onclick="go('pg-dashboard');setPbar(25)">
+          <div style="font-size:28px;margin-bottom:10px">📋</div>
+          <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:5px">Kandidaten dashboard</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5">Zie hoe u alle dossiers ontvangt en beheert</div>
+          <div style="margin-top:12px;font-size:12px;font-weight:600;color:var(--navy)">Bekijk demo →</div>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--navy)'" onmouseout="this.style.borderColor='var(--border)'" onclick="go('pg-vergelijk');setPbar(50)">
+          <div style="font-size:28px;margin-bottom:10px">⚖️</div>
+          <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:5px">Kandidaten vergelijken</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5">Top kandidaten naast elkaar in seconden</div>
+          <div style="margin-top:12px;font-size:12px;font-weight:600;color:var(--navy)">Bekijk demo →</div>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--navy)'" onmouseout="this.style.borderColor='var(--border)'" onclick="go('pg-email');setPbar(70)">
+          <div style="font-size:28px;margin-bottom:10px">✉️</div>
+          <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:5px">E-mail notificaties</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5">Automatische mails naar kandidaten</div>
+          <div style="margin-top:12px;font-size:12px;font-weight:600;color:var(--navy)">Bekijk demo →</div>
+        </div>
+        <div style="border:2px solid var(--navy);border-radius:var(--r);padding:1.5rem;cursor:pointer;background:var(--navy);transition:all .15s" onclick="go('pg-signup');setPbar(90)">
+          <div style="font-size:28px;margin-bottom:10px">🚀</div>
+          <div style="font-size:14px;font-weight:700;color:white;margin-bottom:5px">Gratis piloot starten</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.55);line-height:1.5">3 maanden gratis · geen creditcard</div>
+          <div style="margin-top:12px;font-size:12px;font-weight:600;color:var(--gold2)">Inschrijven →</div>
+        </div>
+      </div>
+
+      <div style="background:var(--bg);border-radius:var(--r);padding:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap">
+        <div>
+          <div style="font-family:'Libre Baskerville',serif;font-size:18px;color:var(--ink);margin-bottom:4px">Uw ROI in cijfers</div>
+          <div style="font-size:13px;color:var(--muted)">10 woningen/maand · 3u tijdsverlies · €65/u agent</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:'Libre Baskerville',serif;font-size:36px;color:var(--green)">€1.870</div>
+          <div style="font-size:11px;color:var(--muted)">bespaard per maand</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:'Libre Baskerville',serif;font-size:36px;color:var(--navy)">€80</div>
+          <div style="font-size:11px;color:var(--muted)">prijs per maand</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:'Libre Baskerville',serif;font-size:36px;color:var(--gold)">23×</div>
+          <div style="font-size:11px;color:var(--muted)">ROI</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: PRICING -->
+  <div id="section-pricing" style="display:none">
+    <div class="pg-body">
+      <p class="slbl">Prijzen</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:1.5rem">
+        <div style="border:1px solid var(--border);border-radius:var(--r);padding:1.5rem">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Starter</div>
+          <div style="font-family:'Libre Baskerville',serif;font-size:32px;color:var(--ink)">€39<span style="font-size:14px;color:var(--muted)">/mnd</span></div>
+          <div style="font-size:12px;color:var(--muted);margin:8px 0 14px">1 agent · 5 woningen</div>
+          <div style="font-size:13px;color:var(--ink3);line-height:1.9">✓ Dashboard<br>✓ Dossiers ontvangen<br>✓ E-mail notificaties</div>
+        </div>
+        <div style="border:2px solid var(--navy);border-radius:var(--r);padding:1.5rem;position:relative">
+          <div style="position:absolute;top:-11px;left:1rem;background:var(--navy);color:white;font-size:10px;font-weight:700;border-radius:999px;padding:2px 10px">Aanbevolen</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Pro</div>
+          <div style="font-family:'Libre Baskerville',serif;font-size:32px;color:var(--ink)">€80<span style="font-size:14px;color:var(--muted)">/mnd</span></div>
+          <div style="font-size:12px;color:var(--muted);margin:8px 0 14px">Onbeperkt · alle features</div>
+          <div style="font-size:13px;color:var(--ink3);line-height:1.9">✓ Alles van Starter<br>✓ Vergelijkingstool<br>✓ AI-verificatie<br>✓ Rapportage</div>
+          <div style="margin-top:12px;background:var(--gl);border-radius:6px;padding:6px 10px;font-size:11.5px;color:var(--green)">Verdient zichzelf terug in week 1</div>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:var(--r);padding:1.5rem">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Kantoor</div>
+          <div style="font-family:'Libre Baskerville',serif;font-size:32px;color:var(--ink)">€149<span style="font-size:14px;color:var(--muted)">/mnd</span></div>
+          <div style="font-size:12px;color:var(--muted);margin:8px 0 14px">5+ agenten · whitelabel</div>
+          <div style="font-size:13px;color:var(--ink3);line-height:1.9">✓ Alles van Pro<br>✓ Meerdere agenten<br>✓ Eigen logo<br>✓ Prioriteit support</div>
+        </div>
+      </div>
+      <button class="btn btn-navy btn-full btn-lg" onclick="go('pg-signup');setPbar(90)">Start gratis piloot →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     DASHBOARD
+═══════════════════════════ -->
+<div class="pg" id="pg-dashboard">
+  <nav class="nav">
+    <div class="logo">Doss<em>io</em></div>
+    <div style="font-size:12px;color:var(--muted)">Immo Centrale Brussel</div>
+    <button class="btn btn-outline" style="font-size:12px;padding:7px 14px" onclick="go('pg-landing');setPbar(0)">← Terug naar overzicht</button>
+  </nav>
+
+  <div style="background:var(--navy2);padding:1.75rem 2rem;display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <div style="font-family:'Libre Baskerville',serif;font-size:20px;color:white;margin-bottom:3px">Kandidaten dashboard</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.4)">Immo Centrale Brussel · Louizalaan 142</div>
+    </div>
+    <button class="btn" style="background:rgba(255,255,255,.1);color:white;font-size:12px" onclick="toast('Woning toegevoegd ✓')">+ Woning toevoegen</button>
+  </div>
+
+  <div class="pg-body">
+    <div class="stats-row">
+      <div class="stat-c"><div class="stat-n">5</div><div class="stat-l">Kandidaten</div></div>
+      <div class="stat-c"><div class="stat-n g">3</div><div class="stat-l">Volledig dossier</div></div>
+      <div class="stat-c"><div class="stat-n gold">87</div><div class="stat-l">Gem. score</div></div>
+      <div class="stat-c"><div class="stat-n g">6u</div><div class="stat-l">Tijd bespaard</div></div>
+    </div>
+
+    <p class="slbl">Actieve woning</p>
+    <div class="woning-pills">
+      <div class="wp on" onclick="selectWoning(this)">Louizalaan 142 · €1.200</div>
+      <div class="wp" onclick="selectWoning(this)">Elsensesteenweg 78 · €950</div>
+      <div class="wp" onclick="selectWoning(this)">Naamsepoort 14 · €1.450</div>
+    </div>
+
+    <p class="slbl">Kandidaten</p>
+    <div class="k-list">
+      <div class="k-card selected" onclick="showDetail('k1')">
+        <div class="k-av" style="background:#16803c">SD</div>
+        <div><div class="k-name">Sarah Dubois</div><div class="k-meta">€2.850/mnd · Vast · Alleenstaand</div></div>
+        <div class="k-badge b-ok">Volledig</div>
+        <div class="k-score"><div class="ks-n ks-g">94</div><div class="ks-l">score</div></div>
+        <div class="k-btns">
+          <button class="kb kb-o" onclick="event.stopPropagation();showDetail('k1')">Bekijk</button>
+          <button class="kb kb-g" onclick="event.stopPropagation();toast('Sarah Dubois geselecteerd ✓')">Selecteer</button>
+        </div>
+      </div>
+      <div class="k-card" onclick="showDetail('k2')">
+        <div class="k-av" style="background:#1d4ed8">TM</div>
+        <div><div class="k-name">Thomas Maes</div><div class="k-meta">€3.100/mnd · Vast · Koppel</div></div>
+        <div class="k-badge b-ok">Volledig</div>
+        <div class="k-score"><div class="ks-n ks-g">88</div><div class="ks-l">score</div></div>
+        <div class="k-btns">
+          <button class="kb kb-o" onclick="event.stopPropagation();showDetail('k2')">Bekijk</button>
+          <button class="kb kb-g" onclick="event.stopPropagation();toast('Thomas Maes geselecteerd ✓')">Selecteer</button>
+        </div>
+      </div>
+      <div class="k-card" onclick="showDetail('k3')">
+        <div class="k-av" style="background:#6d28d9">AK</div>
+        <div><div class="k-name">Aicha Kourouma</div><div class="k-meta">€2.600/mnd · Freelance · Alleenstaand</div></div>
+        <div class="k-badge b-ok">Volledig</div>
+        <div class="k-score"><div class="ks-n ks-g">79</div><div class="ks-l">score</div></div>
+        <div class="k-btns">
+          <button class="kb kb-o" onclick="event.stopPropagation();showDetail('k3')">Bekijk</button>
+          <button class="kb kb-g" onclick="event.stopPropagation();toast('Aicha Kourouma geselecteerd ✓')">Selecteer</button>
+        </div>
+      </div>
+      <div class="k-card dimmed">
+        <div class="k-av" style="background:#aaa">JV</div>
+        <div><div class="k-name">Jan Vervloet</div><div class="k-meta">Wacht op loonfiches...</div></div>
+        <div class="k-badge b-part">Onvolledig</div>
+        <div class="k-score"><div class="ks-n ks-a">—</div><div class="ks-l">score</div></div>
+        <div class="k-btns"><button class="kb kb-a" onclick="event.stopPropagation();toast('Herinnering verstuurd naar Jan ✓')">Reminder</button></div>
+      </div>
+      <div class="k-card dimmed">
+        <div class="k-av" style="background:#aaa">LD</div>
+        <div><div class="k-name">Laura De Smedt</div><div class="k-meta">Wacht op werkgeversverklaring...</div></div>
+        <div class="k-badge b-part">Onvolledig</div>
+        <div class="k-score"><div class="ks-n ks-a">—</div><div class="ks-l">score</div></div>
+        <div class="k-btns"><button class="kb kb-a" onclick="event.stopPropagation();toast('Herinnering verstuurd naar Laura ✓')">Reminder</button></div>
+      </div>
+    </div>
+
+    <!-- DETAIL PANEL -->
+    <div class="detail-panel" id="detail-panel"></div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:.5rem">
+      <button class="btn btn-navy" onclick="go('pg-vergelijk');setPbar(50)">⚖️ Vergelijk top 3</button>
+      <button class="btn btn-outline" onclick="go('pg-email');setPbar(70)">✉️ E-mail notificaties</button>
+      <button class="btn btn-outline" onclick="toast('Rapport gedownload ✓')">↓ Download rapport</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     VERGELIJKING
+═══════════════════════════ -->
+<div class="pg" id="pg-vergelijk">
+  <nav class="nav">
+    <div class="logo">Doss<em>io</em></div>
+    <div style="font-size:12px;color:var(--muted)">Kandidaten vergelijken</div>
+    <button class="btn btn-outline" style="font-size:12px;padding:7px 14px" onclick="go('pg-dashboard');setPbar(25)">← Dashboard</button>
+  </nav>
+
+  <div style="background:var(--navy2);padding:1.75rem 2rem">
+    <div style="font-family:'Libre Baskerville',serif;font-size:20px;color:white;margin-bottom:4px">Top 3 kandidaten — Louizalaan 142</div>
+    <div style="font-size:12px;color:rgba(255,255,255,.4)">Automatisch gesorteerd op Dossio score</div>
+  </div>
+
+  <div class="pg-body">
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:1rem">
+      <button class="btn btn-outline" style="font-size:12px;padding:7px 14px" onclick="toast('PDF geëxporteerd ✓')">↓ PDF</button>
+      <button class="btn btn-outline" style="font-size:12px;padding:7px 14px" onclick="toast('Verstuurd naar collega ✓')">✉ Deel</button>
+    </div>
+
+    <div class="cmp" style="display:grid;grid-template-columns:140px 1fr 1fr 1fr">
+      <!-- Headers -->
+      <div class="cmp-lbl" style="border-bottom:2px solid var(--border)"></div>
+      <div class="cmp-head win">
+        <div class="cmp-av" style="background:#16803c">SD</div>
+        <div class="cmp-nm">Sarah Dubois</div>
+        <span class="cmp-sc" style="background:var(--gl);color:var(--green)">⭐ 94/100</span>
+      </div>
+      <div class="cmp-head">
+        <div class="cmp-av" style="background:#1d4ed8">TM</div>
+        <div class="cmp-nm">Thomas Maes</div>
+        <span class="cmp-sc" style="background:var(--bl);color:var(--blue)">88/100</span>
+      </div>
+      <div class="cmp-head">
+        <div class="cmp-av" style="background:#6d28d9">AK</div>
+        <div class="cmp-nm">Aicha Kourouma</div>
+        <span class="cmp-sc" style="background:#f5f3ff;color:#5b21b6">79/100</span>
+      </div>
+
+      <div class="cmp-lbl">Maandinkomen</div>
+      <div class="cmp-cell wc c-g">€2.850</div><div class="cmp-cell">€3.100</div><div class="cmp-cell">€2.600</div>
+
+      <div class="cmp-lbl">Inkomen/huur ratio</div>
+      <div class="cmp-cell wc c-g">3.2×</div><div class="cmp-cell">3.5×</div><div class="cmp-cell">2.9×</div>
+
+      <div class="cmp-lbl">Dienstverband</div>
+      <div class="cmp-cell wc c-g">Vast</div><div class="cmp-cell c-g">Vast</div><div class="cmp-cell c-a">Freelance</div>
+
+      <div class="cmp-lbl">Identiteitskaart</div>
+      <div class="cmp-cell wc"><span class="chk">✓</span></div><div class="cmp-cell"><span class="chk">✓</span></div><div class="cmp-cell"><span class="chk">✓</span></div>
+
+      <div class="cmp-lbl">Loonfiches</div>
+      <div class="cmp-cell wc"><span class="chk">✓</span></div><div class="cmp-cell"><span class="chk">✓</span></div><div class="cmp-cell"><span class="chk">✓</span></div>
+
+      <div class="cmp-lbl">Werkgeversverklaring</div>
+      <div class="cmp-cell wc"><span class="chk">✓</span></div><div class="cmp-cell"><span class="chk">✓</span></div><div class="cmp-cell"><span class="crs">—</span></div>
+
+      <div class="cmp-lbl">Bankuittreksel</div>
+      <div class="cmp-cell wc"><span class="chk">✓</span></div><div class="cmp-cell"><span class="chk">✓</span></div><div class="cmp-cell"><span class="chk">✓</span></div>
+
+      <div class="cmp-lbl">Gezinssituatie</div>
+      <div class="cmp-cell wc">Alleenstaand</div><div class="cmp-cell">Koppel</div><div class="cmp-cell">Alleenstaand</div>
+
+      <div class="cmp-lbl" style="border-bottom:none">Dossio score</div>
+      <div class="cmp-cell wc" style="border-bottom:none"><span style="font-family:'Libre Baskerville',serif;font-size:22px;color:var(--green);font-weight:700">94</span></div>
+      <div class="cmp-cell" style="border-bottom:none"><span style="font-family:'Libre Baskerville',serif;font-size:22px;color:#1d4ed8;font-weight:700">88</span></div>
+      <div class="cmp-cell" style="border-bottom:none"><span style="font-family:'Libre Baskerville',serif;font-size:22px;color:#6d28d9;font-weight:700">79</span></div>
+    </div>
+
+    <div class="rec-box">
+      <div class="rec-icon">🏆</div>
+      <div>
+        <div class="rec-h">Sarah Dubois wordt aanbevolen</div>
+        <div class="rec-p">Volledig dossier, vast dienstverband, inkomen 3.2× huurprijs. Hoogste Dossio score.</div>
+      </div>
+      <button class="rec-btn" onclick="toast('Sarah Dubois geselecteerd ✓');setTimeout(()=>{go(\'pg-email\');setPbar(70)},800)">Selecteer →</button>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-navy" onclick="go('pg-email');setPbar(70)">✉ Stuur beslissing →</button>
+      <button class="btn btn-outline" onclick="go('pg-dashboard');setPbar(25)">← Terug</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     E-MAIL
+═══════════════════════════ -->
+<div class="pg" id="pg-email">
+  <nav class="nav">
+    <div class="logo">Doss<em>io</em></div>
+    <div style="font-size:12px;color:var(--muted)">E-mail notificaties</div>
+    <button class="btn btn-outline" style="font-size:12px;padding:7px 14px" onclick="go('pg-vergelijk');setPbar(50)">← Vergelijking</button>
+  </nav>
+
+  <div style="background:var(--navy2);padding:1.75rem 2rem">
+    <div style="font-family:'Libre Baskerville',serif;font-size:20px;color:white;margin-bottom:4px">E-mail notificaties</div>
+    <div style="font-size:12px;color:rgba(255,255,255,.4)">Automatisch naar kandidaten en uw team</div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="stab on" onclick="switchMailTab('inbox',this)">Inbox (3)</button>
+    <button class="stab" onclick="switchMailTab('verstuur',this)">Verstuur</button>
+    <button class="stab" onclick="switchMailTab('instellingen',this)">Instellingen</button>
+  </div>
+
+  <!-- INBOX -->
+  <div id="mail-inbox" class="pg-body">
+    <div class="mail-list">
+      <div class="mail-item unread" onclick="openMail('bekeken',this)">
+        <div class="udot"></div>
+        <div class="mail-av">👁️</div>
+        <div style="flex:1">
+          <div class="mail-title">Profiel bekeken — Immo Centrale Brussel</div>
+          <div class="mail-prev">Sarah Dubois heeft u bericht dat haar profiel bekeken werd. Ze staat in de top 3.</div>
+        </div>
+        <div class="mail-time">2u</div>
+      </div>
+      <div class="mail-item unread" onclick="openMail('uitnodiging',this)">
+        <div class="udot"></div>
+        <div class="mail-av">🎉</div>
+        <div style="flex:1">
+          <div class="mail-title">Bezichtiging bevestigd — Sarah Dubois</div>
+          <div class="mail-prev">Sarah bevestigt haar aanwezigheid voor de bezichtiging op vrijdag 20 juni.</div>
+        </div>
+        <div class="mail-time">Gisteren</div>
+      </div>
+      <div class="mail-item unread" onclick="openMail('reminder',this)">
+        <div class="udot"></div>
+        <div class="mail-av">⚠️</div>
+        <div style="flex:1">
+          <div class="mail-title">Herinnering verstuurd — Jan Vervloet</div>
+          <div class="mail-prev">Automatische herinnering verstuurd: werkgeversverklaring nog niet ontvangen.</div>
+        </div>
+        <div class="mail-time">2 dagen</div>
+      </div>
+    </div>
+    <div id="mail-preview-wrap" style="display:none">
+      <div class="email-box" id="mail-preview"></div>
+      <button class="btn btn-outline" style="margin-top:8px;font-size:12px;padding:7px 14px" onclick="document.getElementById('mail-preview-wrap').style.display='none'">Sluiten</button>
+    </div>
+  </div>
+
+  <!-- VERSTUUR -->
+  <div id="mail-verstuur" class="pg-body" style="display:none">
+    <p class="slbl">Kies een mailtype</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem">
+      <div style="border:1px solid var(--border);border-radius:var(--r);padding:1.125rem;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--navy)'" onmouseout="this.style.borderColor='var(--border)'" onclick="previewSend('bekeken')">
+        <div style="font-size:22px;margin-bottom:7px">👁️</div>
+        <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:3px">Profiel bekeken</div>
+        <div style="font-size:12px;color:var(--muted)">Laat kandidaat weten dat u zijn profiel bekeek</div>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:var(--r);padding:1.125rem;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--navy)'" onmouseout="this.style.borderColor='var(--border)'" onclick="previewSend('uitnodiging')">
+        <div style="font-size:22px;margin-bottom:7px">🎉</div>
+        <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:3px">Bezichtiging uitnodigen</div>
+        <div style="font-size:12px;color:var(--muted)">Nodig kandidaat uit voor een bezichtiging</div>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:var(--r);padding:1.125rem;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--navy)'" onmouseout="this.style.borderColor='var(--border)'" onclick="previewSend('geselecteerd')">
+        <div style="font-size:22px;margin-bottom:7px">🏆</div>
+        <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:3px">Kandidaat geselecteerd</div>
+        <div style="font-size:12px;color:var(--muted)">Stuur goed nieuws naar de winnaar</div>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:var(--r);padding:1.125rem;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--navy)'" onmouseout="this.style.borderColor='var(--border)'" onclick="previewSend('reminder')">
+        <div style="font-size:22px;margin-bottom:7px">⚠️</div>
+        <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:3px">Dossier herinnering</div>
+        <div style="font-size:12px;color:var(--muted)">Herinner aan ontbrekende documenten</div>
+      </div>
+    </div>
+    <div id="send-preview-wrap" style="display:none">
+      <div class="email-box" id="send-preview"></div>
+      <div style="display:flex;gap:8px;margin-top:1rem">
+        <button class="btn btn-navy" onclick="toast('E-mail verstuurd ✓');document.getElementById(\'send-preview-wrap\').style.display=\'none\'">✉ Verstuur</button>
+        <button class="btn btn-outline" onclick="document.getElementById('send-preview-wrap').style.display='none'">Annuleren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTELLINGEN -->
+  <div id="mail-instellingen" class="pg-body" style="display:none">
+    <p class="slbl">Notificatie-instellingen</p>
+    <div class="setting-row"><div><div class="sr-title">Profiel bekeken</div><div class="sr-desc">Mail als verhuurder een profiel bekijkt</div></div><button class="tog on" onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'Ingeschakeld ✓':'Uitgeschakeld')"></button></div>
+    <div class="setting-row"><div><div class="sr-title">Nieuw kandidaat</div><div class="sr-desc">Mail bij nieuwe aanvraag via uw Dossio-link</div></div><button class="tog on" onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'Ingeschakeld ✓':'Uitgeschakeld')"></button></div>
+    <div class="setting-row"><div><div class="sr-title">Dossier herinnering</div><div class="sr-desc">Automatische mail na 48u bij onvolledig dossier</div></div><button class="tog on" onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'Ingeschakeld ✓':'Uitgeschakeld')"></button></div>
+    <div class="setting-row"><div><div class="sr-title">Wekelijks overzicht</div><div class="sr-desc">Elke maandag een samenvatting</div></div><button class="tog" onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'Ingeschakeld ✓':'Uitgeschakeld')"></button></div>
+    <div class="setting-row"><div><div class="sr-title">Marketing e-mails</div><div class="sr-desc">Tips en updates van Dossio</div></div><button class="tog" onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'Ingeschakeld ✓':'Uitgeschakeld')"></button></div>
+    <button class="btn btn-navy" style="margin-top:1rem" onclick="toast('Instellingen opgeslagen ✓')">Opslaan</button>
+  </div>
+
+  <div style="padding:1.5rem 2rem;border-top:1px solid var(--border);display:flex;gap:10px">
+    <button class="btn btn-navy btn-lg" onclick="go('pg-signup');setPbar(90)">Inschrijven voor piloot →</button>
+    <button class="btn btn-outline" onclick="go('pg-landing');setPbar(0)">← Terug naar overzicht</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     SIGNUP
+═══════════════════════════ -->
+<div class="pg" id="pg-signup">
+  <nav class="nav">
+    <div class="logo">Doss<em>io</em></div>
+    <button class="btn btn-outline" style="font-size:12px;padding:7px 14px" onclick="go('pg-landing');setPbar(0)">← Terug</button>
+  </nav>
+
+  <div class="signup-hero">
+    <h2>Start gratis.<br><em>Verhuur sneller.</em></h2>
+    <p>3 maanden volledig gratis. Geen creditcard. Persoonlijke onboarding inbegrepen.</p>
+  </div>
+
+  <div style="padding:2rem;max-width:520px;margin:0 auto" id="signup-form-wrap">
+    <div class="perks" style="margin-top:.5rem;margin-bottom:1.5rem">
+      <div class="perk"><div class="perk-ic">📋</div><div><div class="perk-t">Kandidaten dashboard</div><div class="perk-d">Alle dossiers op één plek</div></div></div>
+      <div class="perk"><div class="perk-ic">✅</div><div><div class="perk-t">AI-verificatie</div><div class="perk-d">Automatisch gecontroleerd</div></div></div>
+      <div class="perk"><div class="perk-ic">⚖️</div><div><div class="perk-t">Vergelijkingstool</div><div class="perk-d">Top kandidaten naast elkaar</div></div></div>
+      <div class="perk"><div class="perk-ic">🔒</div><div><div class="perk-t">GDPR-compliant</div><div class="perk-d">Data veilig op EU servers</div></div></div>
+    </div>
+
+    <p class="slbl">Uw kantoorgegevens</p>
+    <div class="field-row">
+      <div class="field"><label>Voornaam</label><input id="sg-fn" placeholder="Jan"></div>
+      <div class="field"><label>Achternaam</label><input id="sg-ln" placeholder="Peeters"></div>
+    </div>
+    <div class="field"><label>Naam kantoor</label><input id="sg-kantoor" placeholder="Immo Centrale Brussel"></div>
+    <div class="field"><label>Professioneel e-mailadres</label><input id="sg-email" type="email" placeholder="jan@kantoor.be"></div>
+    <div class="field-row">
+      <div class="field"><label>Telefoon</label><input id="sg-tel" placeholder="+32 ..."></div>
+      <div class="field"><label>Stad</label><input id="sg-city" placeholder="Brussel"></div>
+    </div>
+
+    <div class="price-confirm">
+      <div>
+        <div style="font-size:14px;color:var(--ink)">Pilootperiode: <strong>3 maanden gratis</strong></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Daarna €80/maand · Maandelijks opzegbaar</div>
+      </div>
+      <span class="free-tag">Nu gratis</span>
+    </div>
+
+    <button class="btn-green-full" onclick="submitSignup()">Start gratis piloot →</button>
+    <p style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:10px">Geen creditcard · Persoonlijke onboarding · Binnen 24u actief</p>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="signup-success" style="display:none" class="success-screen">
+    <div style="font-size:64px;margin-bottom:1.25rem">🎊</div>
+    <h2>Welkom bij Dossio!</h2>
+    <p>We nemen binnen 24 uur contact op voor de persoonlijke onboarding van uw kantoor.</p>
+    <div style="background:var(--gl);border-radius:var(--r);padding:1.25rem;max-width:360px;margin:0 auto 2rem;text-align:left">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:8px">Volgende stappen</div>
+      <div style="font-size:13.5px;color:#166534;line-height:2">✓ Bevestigingsmail verstuurd<br>✓ Onboarding ingepland (30 min)<br>✓ Dashboard binnen 24u actief</div>
+    </div>
+    <button class="btn btn-navy btn-lg" onclick="toast('Dashboard geopend ✓')">Naar mijn dashboard →</button>
+  </div>
+</div>
+
+</div><!-- end shell -->
+<div class="toast" id="toast"></div>
+
+<script>
+const KANDIDATEN = {
+  k1:{name:'Sarah Dubois',color:'#16803c',ink:'€2.850',ctr:'Vast',gz:'Alleenstaand',score:94,docs:['id','loonfiche','werkgever','bank']},
+  k2:{name:'Thomas Maes',color:'#1d4ed8',ink:'€3.100',ctr:'Vast',gz:'Koppel',score:88,docs:['id','loonfiche','werkgever','bank']},
+  k3:{name:'Aicha Kourouma',color:'#6d28d9',ink:'€2.600',ctr:'Freelance',gz:'Alleenstaand',score:79,docs:['id','loonfiche','bank']},
+};
+const DOC_ICONS = {id:'🪪',loonfiche:'📄',werkgever:'🏢',bank:'🏦'};
+const DOC_NAMES = {id:'Identiteitskaart',loonfiche:'Loonfiches',werkgever:'Werkgeversverklaring',bank:'Bankuittreksel'};
+
+const MAILS = {
+  bekeken:{sub:'Profiel bekeken — Louizalaan 142',icon:'👁️',body:'<p>Dag Sarah,</p><p><strong>Immo Centrale Brussel</strong> heeft uw Dossio-profiel bekeken voor Louizalaan 142. U staat in de <strong>top 3 kandidaten</strong>.</p><a class="email-cta" href="#">Bekijk uw profiel →</a>'},
+  uitnodiging:{sub:'Uitnodiging bezichtiging — Louizalaan 142',icon:'🎉',body:'<p>Dag Sarah,</p><p>U bent uitgenodigd voor een bezichtiging:<br>📍 Louizalaan 142 · 📅 Vrijdag 20 juni · 10u00</p><a class="email-cta" href="#">✓ Bevestig aanwezigheid</a>'},
+  geselecteerd:{sub:'🎊 Gefeliciteerd — u bent geselecteerd!',icon:'🏆',body:'<p>Dag Sarah,</p><p>U bent geselecteerd als huurder voor <strong>Louizalaan 142</strong> — €1.200/maand, beschikbaar vanaf 1 augustus 2025.</p><a class="email-cta" href="#">Bevestig en ga verder →</a>'},
+  reminder:{sub:'Uw dossier is niet volledig ⚠',icon:'⚠️',body:'<p>Dag Jan,</p><p>Uw Dossio-dossier mist nog: <strong>werkgeversverklaring</strong>. Verhuurders selecteren eerst kandidaten met een volledig dossier.</p><a class="email-cta" href="#">Aanvullen →</a>'},
+};
+
+function go(id) {
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0, 0);
+}
+
+function setPbar(pct) {
+  document.getElementById('pbar').style.width = pct + '%';
+}
+
+function showSection(id, btn) {
+  document.getElementById('section-demo').style.display = id === 'demo' ? 'block' : 'none';
+  document.getElementById('section-pricing').style.display = id === 'pricing' ? 'block' : 'none';
+  document.querySelectorAll('.ntab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function selectWoning(el) {
+  document.querySelectorAll('.wp').forEach(p => p.classList.remove('on'));
+  el.classList.add('on');
+  toast('Woning geselecteerd ✓');
+}
+
+function showDetail(id) {
+  const k = KANDIDATEN[id];
+  if (!k) return;
+  const panel = document.getElementById('detail-panel');
+  panel.classList.add('on');
+  panel.style.display = 'block';
+  panel.innerHTML = `
+    <div class="dp-head">
+      <div class="k-av" style="background:${k.color};width:48px;height:48px;font-size:16px">${k.name.split(' ').map(w=>w[0]).join('')}</div>
+      <div>
+        <div style="font-family:'Libre Baskerville',serif;font-size:18px;font-weight:700;color:var(--ink)">${k.name}</div>
+        <div style="font-size:12px;color:var(--muted)">${k.ink}/mnd · ${k.ctr} · ${k.gz}</div>
+      </div>
+      <div style="margin-left:auto;text-align:center">
+        <div style="font-family:'Libre Baskerville',serif;font-size:36px;color:var(--green)">${k.score}</div>
+        <div style="font-size:11px;color:var(--muted)">Dossio score</div>
+      </div>
+    </div>
+    <p class="slbl">Geverifieerde documenten</p>
+    <div class="dp-docs">
+      ${['id','loonfiche','werkgever','bank'].map(d => `
+        <div class="dp-doc">
+          <div class="dp-doc-ic">${DOC_ICONS[d]}</div>
+          <div class="dp-doc-nm">${DOC_NAMES[d]}</div>
+          <div class="dp-doc-st" style="color:${k.docs.includes(d)?'var(--green)':'var(--muted)'}">
+            ${k.docs.includes(d)?'✓ Geverifieerd':'○ Ontbreekt'}
+          </div>
+        </div>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:.5rem">
+      <button class="btn btn-navy" onclick="toast('${k.name} geselecteerd ✓');document.getElementById('detail-panel').style.display='none'">Selecteer als huurder</button>
+      <button class="btn btn-outline" onclick="document.getElementById('detail-panel').style.display='none'">Sluiten</button>
+    </div>`;
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function buildMailHTML(type) {
+  const m = MAILS[type]; if (!m) return '';
+  return `<div class="email-head"><div class="email-subj">${m.icon} ${m.sub}</div><div class="email-meta">Aan: sarah.dubois@gmail.com · Van: Immo Centrale via Dossio</div></div>
+  <div class="email-body">${m.body}<div class="email-foot">Dossio · dossio.be · Brussel</div></div>`;
+}
+
+function openMail(type, card) {
+  card.classList.remove('unread');
+  card.querySelector('.udot')?.remove();
+  document.getElementById('mail-preview').innerHTML = buildMailHTML(type);
+  const wrap = document.getElementById('mail-preview-wrap');
+  wrap.style.display = 'block';
+  wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function previewSend(type) {
+  document.getElementById('send-preview').innerHTML = buildMailHTML(type);
+  const wrap = document.getElementById('send-preview-wrap');
+  wrap.style.display = 'block';
+  wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function switchMailTab(tab, btn) {
+  ['inbox','verstuur','instellingen'].forEach(t => {
+    document.getElementById('mail-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.stab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function submitSignup() {
+  const fn = document.getElementById('sg-fn').value;
+  const ln = document.getElementById('sg-ln').value;
+  const email = document.getElementById('sg-email').value;
+  const kantoor = document.getElementById('sg-kantoor').value;
+  if (!fn || !ln || !email || !kantoor) { toast('Vul alle velden in'); return; }
+  document.getElementById('signup-form-wrap').style.display = 'none';
+  document.getElementById('signup-success').style.display = 'block';
+  toast(`Welkom ${fn}! Bevestigingsmail verstuurd ✓`);
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('on'), 3000);
+}
+</script>
+</body>
+</html>
